@@ -1,0 +1,56 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.iconblack.template'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.iconblack.template"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+}
+
+tasks.register("generateDummyIcons") {
+    def outputDir = file("src/main/res/drawable-nodpi")
+    outputs.dir(outputDir)
+    doLast {
+        outputDir.mkdirs()
+        // Create a 1x1 transparent image
+        def image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB)
+        for (int i = 0; i < 300; i++) {
+            def file = new File(outputDir, "icon_${i}.png")
+            ImageIO.write(image, "png", file)
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("generateDummyIcons")
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.15.0'
+}
